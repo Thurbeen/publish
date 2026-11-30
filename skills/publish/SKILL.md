@@ -220,7 +220,8 @@ change request.
 
 Open it with operation 2, or update the one already open from this branch. The
 title may become the squash commit: conventional prefix, imperative, no
-trailing period.
+trailing period. A draft is the forge's flag, never a `Draft:` in the title:
+follow the draft rule in [`references/forge.md`](references/forge.md).
 
 ## Phase 9 - CI
 

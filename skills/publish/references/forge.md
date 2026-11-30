@@ -23,13 +23,34 @@ Say "change request" where the forge does not matter, and the forge's own word
 File-valued API fields use `-F body=@<path>` in both CLIs. `-f body=@<path>`
 sends the literal string `@<path>`.
 
+## Drafts
+
+When the change request is to open as a draft, the forge marks it: `--draft`
+on create, never a prefix written into the title. `glab` adds `Draft: ` itself,
+so a title that already carries one opens as `Draft: Draft: ...`. Pass every
+title, on create and on update, through this filter first; it strips any
+`Draft:`, `WIP:`, `[Draft]` or `(Draft)` prefixes, however many are stacked:
+
+```jq
+sub("^\\s*((\\[(draft|wip)\\]|\\((draft|wip)\\)|(draft|wip):)\\s*)+"; ""; "i")
+```
+
+```sh
+title=$(printf '%s' "<title>" | jq -Rr '<the filter above>')
+```
+
+Mark it ready with the adapter's ready command, which removes the prefix; never
+edit the title by hand to do it.
+
 ## GitHub, through `gh`
 
 ```sh
 gh auth status                                                  # 0
 gh repo view --json defaultBranchRef -q .defaultBranchRef.name  # 1
 gh pr create --base <base> --title "<title>" --body-file <path> # 2
+gh pr create --draft --base <base> --title "<title>" --body-file <path> # 2, draft
 gh pr edit <number> --body-file <path>                          # 2, existing
+gh pr ready <number>                                            # 2, draft to ready
 gh pr view <number> --json headRefOid -q .headRefOid            # 3
 gh pr checks <number> --watch --fail-fast                       # 4
 gh run view <run-id> --log-failed                               # 4, reading a red job
@@ -100,7 +121,10 @@ glab auth status                                                       # 0
 glab repo view -F json --jq .default_branch                            # 1
 glab mr create --target-branch <base> --title "<title>" \
   --description "$(cat <path>)"                                        # 2
+glab mr create --draft --target-branch <base> --title "<title>" \
+  --description "$(cat <path>)"                                        # 2, draft
 glab mr update <number> --description "$(cat <path>)"                  # 2, existing
+glab mr update <number> --ready                                        # 2, draft to ready
 glab mr view <number> -F json --jq .sha                                # 3
 glab ci status --branch <branch> --live                                # 4
 glab ci trace <job-id>                                                 # 4, reading a red job
