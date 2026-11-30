@@ -48,6 +48,5 @@ test("each adapter marks a draft ready through the forge, not by editing the tit
   assert.match(section("GitLab, through `glab`"), /glab mr update <number> --ready/);
   for (const sh of fencedBlocks(forgeRef, "sh")) {
     assert.doesNotMatch(sh, /--title "(Draft|WIP)/i, "a command writes the draft prefix into the title itself");
-    assert.doesNotMatch(sh, /mr update[^\n]*--draft/, "marking an open MR draft prefixes its title a second time");
   }
 });

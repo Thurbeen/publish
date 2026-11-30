@@ -40,8 +40,7 @@ title=$(printf '%s' "<title>" | jq -Rr '<the filter above>')
 ```
 
 Mark it ready with the adapter's ready command, which removes the prefix; never
-edit the title by hand to do it. Never mark an open change request draft with
-an update: on GitLab that prefixes the title a second time.
+edit the title by hand to do it.
 
 ## GitHub, through `gh`
 
